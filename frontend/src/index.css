@@ -1,0 +1,38 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    @apply border-atmosphere-700;
+  }
+  body {
+    @apply bg-atmosphere-900 text-cloud-100 font-body antialiased;
+  }
+  ::selection {
+    @apply bg-thermal-warm/30 text-cloud-100;
+  }
+  :focus-visible {
+    outline: 2px solid theme("colors.thermal.cool");
+    outline-offset: 2px;
+  }
+}
+
+@layer utilities {
+  .label-eyebrow {
+    @apply font-mono text-[11px] tracking-[0.2em] uppercase text-atmosphere-500;
+  }
+  .instrument-panel {
+    @apply bg-atmosphere-800/80 border border-atmosphere-700 rounded-xl backdrop-blur-sm;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

@@ -1,0 +1,10 @@
+FROM public.ecr.aws/lambda/python:3.12
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY app ${LAMBDA_TASK_ROOT}/app
+
+# Lambda calls this as module.function - app.main.handler is the Mangum
+# object we just added.
+CMD ["app.main.handler"]
