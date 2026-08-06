@@ -23,9 +23,9 @@ def get_storage_client() -> StorageClient:
 
         return S3StorageClient(
             bucket_name=settings.aws_bucket_name,
-            region=settings.aws_region,
-            access_key_id=settings.aws_access_key_id,
-            secret_access_key=settings.aws_secret_access_key,
+            region=settings.aws_bucket_region,
+            access_key_id=settings.s3_local_access_key_id,
+            secret_access_key=settings.s3_local_secret_access_key,
         )
 
     raise ValueError(f"Unknown STORAGE_PROVIDER: {settings.storage_provider!r}")

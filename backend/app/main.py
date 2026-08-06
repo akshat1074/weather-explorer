@@ -52,3 +52,28 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
     field = ".".join(str(loc) for loc in first_error["loc"] if loc != "body")
     message = f"{field}: {first_error['msg']}" if field else first_error["msg"]
     return JSONResponse(status_code=400, content={"status": "error", "message": message})
+
+
+# --- AWS Lambda entrypoint -----------------------------------------------
+# Only relevant when deployed behind Lambda + API Gateway; local `uvicorn`
+# and Cloud Run both run `app` directly and never touch this.
+
+
+async def _normalize_empty_path(scope, receive, send):
+    # Mangum strips the API Gateway stage/function-name prefix from the
+    # path before handing off to the ASGI app. When a request targets
+    # exactly that prefix (e.g. the bare backend root), stripping leaves
+    # an empty string rather than "/", which Starlette doesn't match to
+    # any route. This shim runs before the app and normalizes that one case.
+    if scope["type"] == "http" and scope["path"] == "":
+        scope = dict(scope)
+        scope["path"] = "/"
+    await app(scope, receive, send)
+
+
+# api_gateway_base_path matches this project's specific API Gateway setup:
+# Lambda's "Add trigger" quick-create names the auto-generated route after
+# the function name and puts it behind a stage literally called "default"
+# (not the implicit $default), so both segments show up in the path Mangum
+# receives and need to be stripped.
+handler = Mangum(_normalize_empty_path, api_gateway_base_path="/default/weather-explorer-api")
